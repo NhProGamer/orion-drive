@@ -255,6 +255,23 @@ func (ctl *Controller) Move(c *gin.Context) {
 	respond(c, serializer.OK(nil))
 }
 
+// FileByPath returns the file or folder at a drive path (?path=/Docs/a.pdf), as
+// a WebDAV client sees it, so a desktop integration browsing the WebDAV mount
+// can act on the files it shows.
+func (ctl *Controller) FileByPath(c *gin.Context) {
+	u := ctl.user(c)
+	f, err := ctl.dep.Files.ResolvePath(c.Request.Context(), u.ID, c.Query("path"))
+	if err != nil {
+		fail(c, err)
+		return
+	}
+	if f == nil {
+		respond(c, serializer.Err(serializer.CodeBadRequest, "the drive root is not a file"))
+		return
+	}
+	respond(c, serializer.OK(toDTO(f, u.DisplayName())))
+}
+
 // Star toggles the starred flag on a file.
 // Ancestors returns the breadcrumb trail (root-first folders) for a file or
 // folder, so the UI can rebuild navigation state from a bookmarked/refreshed URL.

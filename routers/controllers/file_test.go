@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http/httptest"
+	"net/url"
 	"strconv"
 	"strings"
 	"testing"
@@ -410,3 +411,36 @@ func TestEnsureFolderPath(t *testing.T) {
 
 // utoa is a tiny uint->string helper for building request bodies/paths.
 func utoa(u uint) string { return strconv.FormatUint(uint64(u), 10) }
+
+// TestFileByPath: a desktop integration browsing the WebDAV mount finds a
+// file's id from the path it shows; the root and unknown paths are refused.
+func TestFileByPath(t *testing.T) {
+	ctl, mgr, user := ogEnv(t)
+	ctx := context.Background()
+	dir, err := mgr.CreateFolder(ctx, user, nil, "Mes docs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := mgr.WriteFile(ctx, user, &dir.ID, "a b.txt", strings.NewReader("x"), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(p string) envelope {
+		c, w := authReq(user, "GET", "/file/by-path?path="+url.QueryEscape(p), "")
+		ctl.FileByPath(c)
+		return decode(t, w)
+	}
+	var got fileDTO
+	if e := get("/Mes docs/a b.txt"); e.Code != serializer.CodeOK || json.Unmarshal(e.Data, &got) != nil || got.ID != f.ID {
+		t.Fatalf("by-path file = %+v (code %d), want id %d", got, e.Code, f.ID)
+	}
+	if e := get("Mes docs/"); e.Code != serializer.CodeOK || json.Unmarshal(e.Data, &got) != nil || got.ID != dir.ID || got.Type != "folder" {
+		t.Fatalf("by-path folder = %+v", got)
+	}
+	if e := get("/"); e.Code != serializer.CodeBadRequest {
+		t.Fatalf("root code = %d, want bad request", e.Code)
+	}
+	if e := get("/Mes docs/nope.txt"); e.Code != serializer.CodeNotFound {
+		t.Fatalf("missing code = %d, want not found", e.Code)
+	}
+}

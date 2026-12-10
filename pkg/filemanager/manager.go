@@ -13,6 +13,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"path"
 	"runtime"
 	"strings"
 	"time"
@@ -66,6 +67,28 @@ type DocThumbFunc func(ctx context.Context, f *model.File, contentPath string) (
 
 // SetDocThumbnailer wires the external document-server thumbnail fallback.
 func (m *Manager) SetDocThumbnailer(fn DocThumbFunc) { m.docThumb = fn }
+
+// ResolvePath returns the file or folder at a slash-separated path in the
+// user's drive, as WebDAV clients see it. The drive root has no File row: it
+// yields nil, nil.
+func (m *Manager) ResolvePath(ctx context.Context, userID uint, p string) (*model.File, error) {
+	p = path.Clean("/" + strings.TrimSpace(p))
+	if p == "/" {
+		return nil, nil
+	}
+	var parentID *uint
+	var cur *model.File
+	for _, seg := range strings.Split(p[1:], "/") {
+		child, err := m.repo.File.FindChildByName(ctx, userID, parentID, seg)
+		if err != nil {
+			return nil, err
+		}
+		cur = child
+		id := child.ID
+		parentID = &id
+	}
+	return cur, nil
+}
 
 // Ancestors returns the breadcrumb trail of folders leading to a file or folder
 // owned by the user (used to rebuild navigation from a bookmarked URL).

@@ -67,18 +67,8 @@ func mapErr(err error) error {
 // resolve walks name segment by segment and returns the File it names. A nil
 // File with a nil error means the drive root (which has no File row).
 func (f *FS) resolve(ctx context.Context, user *model.User, name string) (*model.File, error) {
-	var parentID *uint
-	var cur *model.File
-	for _, seg := range splitPath(name) {
-		child, err := f.repo.File.FindChildByName(ctx, user.ID, parentID, seg)
-		if err != nil {
-			return nil, mapErr(err)
-		}
-		cur = child
-		id := child.ID
-		parentID = &id
-	}
-	return cur, nil
+	cur, err := f.mgr.ResolvePath(ctx, user.ID, name)
+	return cur, mapErr(err)
 }
 
 // resolveParent resolves name's parent folder and returns its ID (nil = root)

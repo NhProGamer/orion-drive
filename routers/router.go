@@ -155,6 +155,7 @@ func registerFileRoutes(api *gin.RouterGroup, ctl *controllers.Controller) {
 
 	f.GET("/file", ctl.ListFiles)
 	f.GET("/file/ancestors/:id", ctl.Ancestors)
+	f.GET("/file/by-path", ctl.FileByPath)
 	f.POST("/file/folder", ctl.CreateFolder)
 	f.POST("/file/new", ctl.NewFile)
 	f.POST("/file/folder-path", ctl.EnsureFolderPath)
