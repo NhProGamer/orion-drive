@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Copy, Check, ExternalLink, Trash2, Pencil, Lock, Folder, FileText, Eye, Download, Clock, Share2 } from 'lucide-vue-next'
 import type { ShareInfo } from '@/lib/api'
-import { fmtDate } from '@/lib/format'
+import { fmtDate, fmtDateTime } from '@/lib/format'
 import { useFilesStore } from '@/stores/files'
 import ShareEditDialog from './ShareEditDialog.vue'
 
@@ -53,7 +53,7 @@ function status(s: ShareInfo): { label: string; cls: string } | null {
             <Download :size="13" /> {{ s.downloads }}<template v-if="s.remain_downloads !== null"> / {{ s.downloads + s.remain_downloads }}</template>
           </span>
           <span v-if="s.expires" :title="t('shares.expiration')"><Clock :size="13" /> {{ fmtDate(s.expires) }}</span>
-          <span class="share-created">{{ t('shares.createdOn', { date: fmtDate(s.created_at) }) }}</span>
+          <span class="share-created">{{ t('shares.createdOn', { date: fmtDateTime(s.created_at) }) }}</span>
         </div>
       </div>
 
