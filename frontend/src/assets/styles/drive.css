@@ -2172,7 +2172,9 @@ html[data-halo='off'] body::before {
 .task-toggle {
   background: none;
   border: 0;
-  padding: 0;
+  /* A 24px tall target that takes no more room than the text. */
+  padding: 3px 0;
+  margin: -3px 0;
   font: inherit;
   color: var(--accent);
   cursor: pointer;
