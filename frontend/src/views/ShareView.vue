@@ -316,7 +316,12 @@ async function download() {
 
 <template>
   <div class="login-screen">
-    <button class="icon-btn sv-theme" @click="ui.toggleTheme">
+    <button
+      class="icon-btn sv-theme"
+      :aria-label="ui.theme === 'dark' ? t('shell.lightTheme') : t('shell.darkTheme')"
+      :title="ui.theme === 'dark' ? t('shell.lightTheme') : t('shell.darkTheme')"
+      @click="ui.toggleTheme"
+    >
       <component :is="ui.theme === 'dark' ? Sun : Moon" :size="16" />
     </button>
 
