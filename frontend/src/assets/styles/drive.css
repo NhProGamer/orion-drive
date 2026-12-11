@@ -2787,8 +2787,8 @@ html[data-halo='off'] body::before {
 }
 .legend-size {
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--fg-3);
 }
 .top-files {
@@ -2822,8 +2822,8 @@ html[data-halo='off'] body::before {
   min-width: 0;
 }
 .top-file .size {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--fg-2);
   flex: none;
 }
