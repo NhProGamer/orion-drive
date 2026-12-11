@@ -14,6 +14,8 @@
     "move": "Déplacer",
     "restore": "Restaurer",
     "search": "Rechercher",
+    "errNetwork": "Le serveur est injoignable. Vérifie ta connexion, puis réessaie.",
+    "errServer": "Le serveur a rencontré un problème. Réessaie dans un instant.",
     "retry": "Réessayer",
     "loading": "Chargement…",
     "back": "Retour",

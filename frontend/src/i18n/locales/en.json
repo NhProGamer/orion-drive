@@ -14,6 +14,8 @@
     "move": "Move",
     "restore": "Restore",
     "search": "Search",
+    "errNetwork": "The server cannot be reached. Check your connection, then try again.",
+    "errServer": "The server ran into a problem. Try again in a moment.",
     "retry": "Retry",
     "loading": "Loading…",
     "back": "Back",

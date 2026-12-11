@@ -1,4 +1,5 @@
 import axios, { type AxiosRequestConfig } from 'axios'
+import { i18n } from '@/i18n'
 
 /** A file or folder as returned by the backend. */
 export interface FileNode {
@@ -225,6 +226,13 @@ http.interceptors.response.use(
     const body = err.response?.data
     if (body && typeof body === 'object' && 'code' in body) {
       return Promise.reject(new ApiError(body.code, body.msg || 'error'))
+    }
+    // Axios' own wording ("Network Error", "Request failed with status code
+    // 502") reaches the screen as is: say what happened in the user's language.
+    if (!axios.isCancel(err)) {
+      const t = i18n.global.t
+      if (!err.response) err.message = t('common.errNetwork')
+      else if (err.response.status >= 500) err.message = t('common.errServer')
     }
     return Promise.reject(err)
   },
