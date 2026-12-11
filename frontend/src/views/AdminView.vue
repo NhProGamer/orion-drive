@@ -368,10 +368,12 @@ const TABS: { id: Tab; label: string; icon: any }[] = [
         </div>
       </div>
 
-      <h2 class="admin-subtitle">{{ t('admin.cssTitle') }}</h2>
-      <p class="stat-label">{{ t('admin.cssHint') }}</p>
+      <h2 :id="uid + '-css'" class="admin-subtitle">{{ t('admin.cssTitle') }}</h2>
+      <p :id="uid + '-css-hint'" class="stat-label">{{ t('admin.cssHint') }}</p>
       <textarea
         v-model="customCss"
+        :aria-labelledby="uid + '-css'"
+        :aria-describedby="uid + '-css-hint'"
         class="input mono css-editor"
         spellcheck="false"
         :placeholder="':root {\n  --accent: #7c5cff;\n}'"
