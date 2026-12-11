@@ -160,7 +160,9 @@ html[data-halo='off'] body::before {
 .quota-link {
   border: none;
   background: none;
-  padding: 0;
+  /* A 24px tall target that takes no more room than the text. */
+  padding: 5px 0;
+  margin: -5px 0;
   color: var(--accent);
   font-size: 11.5px;
   cursor: pointer;
