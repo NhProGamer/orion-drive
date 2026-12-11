@@ -2242,10 +2242,8 @@ html[data-halo='off'] body::before {
 .admin-table th {
   text-align: left;
   color: var(--fg-2);
-  font-weight: 500;
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  font-size: 12px;
   padding: 11px 14px;
   border-bottom: 1px solid var(--border-subtle);
 }
