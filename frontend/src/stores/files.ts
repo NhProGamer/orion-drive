@@ -352,7 +352,7 @@ export const useFilesStore = defineStore('files', {
     },
 
     /* Selection */
-    select(node: FileNode, ev?: MouseEvent) {
+    select(node: FileNode, ev?: MouseEvent | KeyboardEvent) {
       const id = node.id
       // Shift+click: select the range between the anchor and this item.
       if (ev?.shiftKey && this.anchor != null) {

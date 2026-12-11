@@ -916,6 +916,13 @@ html[data-halo='off'] body::before {
   transition: border-color var(--t-fast), background var(--t-fast), box-shadow var(--t-fast);
   min-width: 0;
 }
+/* Keep each item's own corners under the global focus ring. */
+.folder-chip:focus-visible {
+  border-radius: var(--r-md);
+}
+.card:focus-visible {
+  border-radius: var(--r-lg);
+}
 .folder-chip:hover {
   border-color: var(--border);
   background: var(--bg-2);
@@ -1120,6 +1127,7 @@ html[data-halo='off'] body::before {
   opacity: 0;
 }
 .list-row:hover .icon-btn,
+.list-row:focus-within .icon-btn,
 .list-row.selected .icon-btn {
   opacity: 1;
 }

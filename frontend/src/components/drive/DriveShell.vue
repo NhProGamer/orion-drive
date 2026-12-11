@@ -186,9 +186,16 @@ function onCtx(node: FileNode, ev: MouseEvent) {
   ev.preventDefault()
   // Right-click selects the item (without opening the details panel).
   if (!files.sel.includes(node.id)) files.sel = [node.id]
+  // The Menu key or Shift+F10 can report no pointer position: anchor on the item.
+  let { clientX: x, clientY: y } = ev
+  if (!x && !y && ev.currentTarget instanceof HTMLElement) {
+    const r = ev.currentTarget.getBoundingClientRect()
+    x = r.left + 16
+    y = r.bottom
+  }
   menu.value = {
-    x: ev.clientX,
-    y: ev.clientY,
+    x,
+    y,
     items: ctxItems(),
   }
   newMenuOpen.value = false
