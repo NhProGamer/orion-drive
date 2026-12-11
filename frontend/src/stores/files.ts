@@ -113,6 +113,7 @@ export const useFilesStore = defineStore('files', {
     filters: emptyFilters(), // active search filters (type/kind/starred/since)
     nodes: [] as FileNode[],
     loading: false,
+    loadError: '', // why the last load failed; the listing is empty meanwhile
     sel: [] as number[],
     anchor: null as number | null, // last plain/ctrl click, for shift-range select
     selectionMode: false, // touch multi-select mode (entered via long-press)
@@ -186,6 +187,7 @@ export const useFilesStore = defineStore('files', {
 
     async load() {
       this.loading = true
+      this.loadError = ''
       try {
         if (this.view === 'storage') {
           // Storage view needs every non-trashed file to compute the breakdown.
@@ -208,6 +210,12 @@ export const useFilesStore = defineStore('files', {
         if (this.view === 'trash') params.view = 'trash'
         else params.parent = this.currentParentParam
         this.nodes = await api.list(params)
+      } catch (e) {
+        // Never leave the previous folder on screen under the new one's name.
+        this.nodes = []
+        this.storageFiles = []
+        this.shares = []
+        this.loadError = e instanceof Error ? e.message : String(e)
       } finally {
         this.loading = false
       }

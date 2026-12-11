@@ -6,7 +6,7 @@ import {
   Search, Grid3x3, List, Sun, Moon, ChevronRight, X, Folder, Eye, SlidersHorizontal,
   Download, Pencil, Star, RotateCcw, Info, Share2, Lock, Unlock,
   Link as LinkIcon, FileArchive, FolderInput, FileText, Server, FolderUp, LogOut, Check,
-  Sheet, Presentation, Bell, KeyRound, AppWindow, PenTool, FilePlus,
+  Sheet, Presentation, Bell, KeyRound, AppWindow, PenTool, FilePlus, TriangleAlert,
 } from 'lucide-vue-next'
 import { notifIcon } from '@/lib/notifIcons'
 import { useFilesStore, type View } from '@/stores/files'
@@ -742,7 +742,7 @@ onUnmounted(() => {
                   <button class="crumb" :class="{ current: i === files.crumbs.length - 1 }" @click="files.crumbTo(i)">{{ c.name }}</button>
                 </template>
               </div>
-              <span v-if="files.view !== 'storage' && files.view !== 'shares'" class="head-count">{{ t('shell.itemCount', files.nodes.length) }}</span>
+              <span v-if="files.view !== 'storage' && files.view !== 'shares' && !files.loadError" class="head-count">{{ t('shell.itemCount', files.nodes.length) }}</span>
               <button
                 v-if="files.searching && files.view === 'drive'"
                 class="btn btn-secondary btn-filters"
@@ -766,8 +766,16 @@ onUnmounted(() => {
           <!-- Search filters -->
           <SearchFiltersBar v-if="filtersOpen && files.searching && files.view === 'drive'" @close="filtersOpen = false" />
 
+          <!-- Failed load -->
+          <div v-if="files.loadError" class="empty" role="alert">
+            <TriangleAlert :size="36" />
+            <span class="empty-title">{{ t('shell.loadFailed') }}</span>
+            <span class="empty-sub">{{ files.loadError }}</span>
+            <button class="btn btn-secondary" :disabled="files.loading" @click="files.load()">{{ t('common.retry') }}</button>
+          </div>
+
           <!-- Storage view -->
-          <StoragePanel v-if="files.view === 'storage'" :files="files.storageFiles" :total="files.quota.total" @open="files.previewId = $event.id" />
+          <StoragePanel v-else-if="files.view === 'storage'" :files="files.storageFiles" :total="files.quota.total" @open="files.previewId = $event.id" />
 
           <!-- My shares view -->
           <SharesPanel v-else-if="files.view === 'shares'" :shares="files.shares" />
