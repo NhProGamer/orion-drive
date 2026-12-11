@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Link2, Copy, Check, ExternalLink } from 'lucide-vue-next'
 import type { FileNode, SharePermission } from '@/lib/api'
@@ -8,6 +8,8 @@ import { useUiStore } from '@/stores/ui'
 import AccessDialog from './AccessDialog.vue'
 
 const { t } = useI18n()
+// Ties each field label to its input for screen readers.
+const uid = useId()
 
 const props = defineProps<{ node: FileNode }>()
 const emit = defineEmits<{ close: [] }>()
@@ -70,8 +72,8 @@ function selectAll(e: FocusEvent) {
     <!-- Configure -->
     <div v-if="!result" class="acc-form">
       <div class="acc-field">
-        <label>{{ t('shareDialog.permLabel') }}</label>
-        <div class="seg">
+        <label :id="uid + '-perm'">{{ t('shareDialog.permLabel') }}</label>
+        <div class="seg" role="group" :aria-labelledby="uid + '-perm'">
           <button
             v-for="o in permOptions"
             :key="o.value"
@@ -87,18 +89,18 @@ function selectAll(e: FocusEvent) {
       </div>
 
       <div class="acc-field">
-        <label>{{ t('shareDialog.passwordLabel') }}</label>
-        <input v-model="password" class="input" type="text" :placeholder="t('shareDialog.passwordPlaceholder')" />
+        <label :for="uid + '-1'">{{ t('shareDialog.passwordLabel') }}</label>
+        <input :id="uid + '-1'" v-model="password" class="input" type="text" :placeholder="t('shareDialog.passwordPlaceholder')" />
       </div>
 
       <div class="acc-row">
         <div class="acc-field">
-          <label>{{ t('shareDialog.expiresLabel') }}</label>
-          <input v-model="expiresDays" class="input" type="number" min="1" :placeholder="t('shareDialog.expiresPlaceholder')" />
+          <label :for="uid + '-2'">{{ t('shareDialog.expiresLabel') }}</label>
+          <input :id="uid + '-2'" v-model="expiresDays" class="input" type="number" min="1" :placeholder="t('shareDialog.expiresPlaceholder')" />
         </div>
         <div class="acc-field">
-          <label>{{ t('shareDialog.maxDownloadsLabel') }}</label>
-          <input v-model="maxDownloads" class="input" type="number" min="1" :placeholder="t('shareDialog.maxDownloadsPlaceholder')" />
+          <label :for="uid + '-3'">{{ t('shareDialog.maxDownloadsLabel') }}</label>
+          <input :id="uid + '-3'" v-model="maxDownloads" class="input" type="number" min="1" :placeholder="t('shareDialog.maxDownloadsPlaceholder')" />
         </div>
       </div>
     </div>
@@ -106,9 +108,9 @@ function selectAll(e: FocusEvent) {
     <!-- Created -->
     <div v-else class="acc-form">
       <div class="acc-field">
-        <label>{{ t('shareDialog.created') }}</label>
+        <label :for="uid + '-4'">{{ t('shareDialog.created') }}</label>
         <div class="acc-secret">
-          <input class="input mono" :value="result.url" readonly @focus="selectAll" />
+          <input :id="uid + '-4'" class="input mono" :value="result.url" readonly @focus="selectAll" />
           <button class="icon-btn" :title="copied ? t('common.copied') : t('common.copy')" @click="copy">
             <component :is="copied ? Check : Copy" :size="15" />
           </button>

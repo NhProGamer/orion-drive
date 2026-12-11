@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Pencil } from 'lucide-vue-next'
 import { api, type ShareInfo, type SharePermission } from '@/lib/api'
@@ -8,6 +8,8 @@ import AccessDialog from './AccessDialog.vue'
 import AccessSwitch from './AccessSwitch.vue'
 
 const { t } = useI18n()
+// Ties each field label to its input for screen readers.
+const uid = useId()
 
 const props = defineProps<{ share: ShareInfo }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
@@ -75,8 +77,8 @@ async function save() {
 
     <div class="acc-form">
       <div class="acc-field">
-        <label>{{ t('shareDialog.permLabel') }}</label>
-        <div class="seg">
+        <label :id="uid + '-perm'">{{ t('shareDialog.permLabel') }}</label>
+        <div class="seg" role="group" :aria-labelledby="uid + '-perm'">
           <button
             v-for="o in permOptions"
             :key="o.value"
@@ -103,12 +105,12 @@ async function save() {
 
       <div class="acc-row">
         <div class="acc-field">
-          <label>{{ t('shareEdit.expiresDays') }}</label>
-          <input v-model="expiresDays" class="input" type="number" min="1" :placeholder="t('shareEdit.never')" />
+          <label :for="uid + '-1'">{{ t('shareEdit.expiresDays') }}</label>
+          <input :id="uid + '-1'" v-model="expiresDays" class="input" type="number" min="1" :placeholder="t('shareEdit.never')" />
         </div>
         <div class="acc-field">
-          <label>{{ t('shareEdit.maxDownloads') }}</label>
-          <input v-model="maxDownloads" class="input" type="number" min="1" :placeholder="t('shareEdit.unlimited')" />
+          <label :for="uid + '-2'">{{ t('shareEdit.maxDownloads') }}</label>
+          <input :id="uid + '-2'" v-model="maxDownloads" class="input" type="number" min="1" :placeholder="t('shareEdit.unlimited')" />
         </div>
       </div>
     </div>
