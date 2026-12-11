@@ -365,7 +365,11 @@ async function download() {
           <div
             class="sv-drop"
             :class="{ over: dragover }"
+            role="button"
+            tabindex="0"
             @click="pickFiles"
+            @keydown.enter.prevent="pickFiles"
+            @keydown.space.prevent="pickFiles"
             @dragover.prevent="dragover = true"
             @dragleave="dragover = false"
             @drop.prevent="onDrop"
