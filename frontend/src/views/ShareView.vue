@@ -7,7 +7,7 @@ import {
   FolderArchive, FolderOpen, Upload, FolderPlus, Pencil, Trash2, UploadCloud, Check, Eye, X,
   Maximize2, Minimize2,
 } from 'lucide-vue-next'
-import { api, type ShareView as ShareViewData, type ShareEntry } from '@/lib/api'
+import { api, ApiError, type ShareView as ShareViewData, type ShareEntry } from '@/lib/api'
 import { kindFromName, fmtSize, previewKind, canThumbnail, isBoard, isMarkdown } from '@/lib/format'
 import { uploadInChunks } from '@/lib/upload'
 import { metaFor } from '@/lib/icons'
@@ -32,6 +32,9 @@ const token = String(route.params.token)
 
 const data = ref<ShareViewData | null>(null)
 const notFound = ref(false)
+// Set when the link could not be checked at all (offline, server down): the
+// link may well exist, so it must not read as "not found".
+const loadFailed = ref('')
 const password = ref('')
 const error = ref('')
 
@@ -156,16 +159,22 @@ const crumbs = computed(() => {
   return acc
 })
 
-onMounted(async () => {
-  ui.loadOffice()
+async function load() {
+  loadFailed.value = ''
   try {
     data.value = await api.shareView(token)
     // Read/write folders auto-open the listing; a deposit share is blind (no
     // listing) and a password-protected share waits for the password first.
     if (data.value.is_dir && !data.value.has_password && !unavailable.value && !isDeposit.value) openList('')
-  } catch {
-    notFound.value = true
+  } catch (e) {
+    if (e instanceof ApiError) notFound.value = true
+    else loadFailed.value = e instanceof Error ? e.message : String(e)
   }
+}
+
+onMounted(() => {
+  ui.loadOffice()
+  load()
 })
 
 async function openList(p: string) {
@@ -307,7 +316,12 @@ async function download() {
 
 <template>
   <div class="login-screen">
-    <button class="icon-btn sv-theme" @click="ui.toggleTheme">
+    <button
+      class="icon-btn sv-theme"
+      :aria-label="ui.theme === 'dark' ? t('shell.lightTheme') : t('shell.darkTheme')"
+      :title="ui.theme === 'dark' ? t('shell.lightTheme') : t('shell.darkTheme')"
+      @click="ui.toggleTheme"
+    >
       <component :is="ui.theme === 'dark' ? Sun : Moon" :size="16" />
     </button>
 
@@ -321,6 +335,15 @@ async function download() {
           <TriangleAlert :size="40" class="tint-danger" />
           <h1 class="sv-title">{{ t('shareView.linkNotFound') }}</h1>
           <p class="sv-meta">{{ t('shareView.linkNotFoundDesc') }}</p>
+        </div>
+      </template>
+
+      <template v-else-if="loadFailed">
+        <div class="sv-state" role="alert">
+          <TriangleAlert :size="40" class="tint-danger" />
+          <h1 class="sv-title">{{ t('shell.loadFailed') }}</h1>
+          <p class="sv-meta">{{ loadFailed }}</p>
+          <button class="btn btn-secondary" @click="load">{{ t('common.retry') }}</button>
         </div>
       </template>
 
@@ -342,7 +365,11 @@ async function download() {
           <div
             class="sv-drop"
             :class="{ over: dragover }"
+            role="button"
+            tabindex="0"
             @click="pickFiles"
+            @keydown.enter.prevent="pickFiles"
+            @keydown.space.prevent="pickFiles"
             @dragover.prevent="dragover = true"
             @dragleave="dragover = false"
             @drop.prevent="onDrop"

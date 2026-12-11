@@ -10,7 +10,7 @@ import { useItemGestures } from '@/composables/useItemGestures'
 const { t } = useI18n()
 const props = defineProps<{ node: FileNode; selected: boolean }>()
 const emit = defineEmits<{
-  select: [node: FileNode, ev: MouseEvent]
+  select: [node: FileNode, ev: MouseEvent | KeyboardEvent]
   open: [node: FileNode]
   menu: [node: FileNode, ev: MouseEvent]
 }>()
@@ -63,7 +63,12 @@ function onDrop() {
     class="folder-chip"
     :class="{ selected, 'drop-target': isDropTarget, 'select-mode': files.selectionMode }"
     :draggable="files.dndEnabled"
+    tabindex="0"
+    role="button"
+    :aria-pressed="selected"
     @click.stop="onClick"
+    @keydown.enter.self.prevent="$emit('open', node)"
+    @keydown.space.self.prevent="$emit('select', node, $event)"
     @dblclick="$emit('open', node)"
     @contextmenu.stop="$emit('menu', node, $event)"
     @touchstart="gestures.onTouchStart"

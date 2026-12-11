@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildSearchParams, emptyFilters, filtersActive, useFilesStore } from '@/stores/files'
-import type { FileNode } from '@/lib/api'
+import { api, type FileNode } from '@/lib/api'
 
 // Minimal FileNode factory for state-only getter tests (no network).
 function node(over: Partial<FileNode> & { id: number }): FileNode {
@@ -179,5 +179,24 @@ describe('search params', () => {
   it('reports whether any filter is active', () => {
     expect(filtersActive(emptyFilters())).toBe(false)
     expect(filtersActive({ ...emptyFilters(), type: 'folder' })).toBe(true)
+  })
+})
+
+describe('files store load', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('empties the listing and keeps the cause when a folder fails to load', async () => {
+    const s = useFilesStore()
+    s.nodes = [node({ id: 1 })]
+    vi.spyOn(api, 'list').mockRejectedValueOnce(new Error('offline'))
+    await s.load()
+    expect(s.nodes).toEqual([])
+    expect(s.loadError).toBe('offline')
+    expect(s.loading).toBe(false)
+
+    vi.spyOn(api, 'list').mockResolvedValueOnce([node({ id: 2 })])
+    await s.load()
+    expect(s.loadError).toBe('')
+    expect(s.nodes.map((n) => n.id)).toEqual([2])
   })
 })

@@ -166,4 +166,8 @@ describe('fmtDate', () => {
     const out = fmtDate('2020-01-15T10:00:00Z')
     expect(out).toMatch(/2020/)
   })
+  it('labels a date ahead as future, not "now"', () => {
+    const inThreeDays = new Date(Date.now() + 3 * 86_400_000 - 60_000).toISOString()
+    expect(fmtDate(inThreeDays)).toMatch(/^in 3/)
+  })
 })

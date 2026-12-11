@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, useId } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, LayoutDashboard, Users, Shield, HardDrive, Trash2, Plus, Ban, Check, Palette, Activity, Eye, EyeOff, Upload, RotateCcw } from 'lucide-vue-next'
@@ -24,6 +24,8 @@ const router = useRouter()
 const auth = useAuthStore()
 const ui = useUiStore()
 const { t } = useI18n()
+// Ties each field label to its input for screen readers.
+const uid = useId()
 
 type Tab = 'dashboard' | 'users' | 'groups' | 'policies' | 'tasks' | 'appearance'
 const tab = ref<Tab>('dashboard')
@@ -366,10 +368,12 @@ const TABS: { id: Tab; label: string; icon: any }[] = [
         </div>
       </div>
 
-      <h2 class="admin-subtitle">{{ t('admin.cssTitle') }}</h2>
-      <p class="stat-label">{{ t('admin.cssHint') }}</p>
+      <h2 :id="uid + '-css'" class="admin-subtitle">{{ t('admin.cssTitle') }}</h2>
+      <p :id="uid + '-css-hint'" class="stat-label">{{ t('admin.cssHint') }}</p>
       <textarea
         v-model="customCss"
+        :aria-labelledby="uid + '-css'"
+        :aria-describedby="uid + '-css-hint'"
         class="input mono css-editor"
         spellcheck="false"
         :placeholder="':root {\n  --accent: #7c5cff;\n}'"
@@ -391,18 +395,18 @@ const TABS: { id: Tab; label: string; icon: any }[] = [
   <AccessDialog v-if="gForm" :title="gForm.id ? t('admin.editGroup') : t('admin.newGroup')" @close="gForm = null">
     <template #icon><Shield :size="19" /></template>
     <div class="acc-form">
-      <div class="acc-field"><label>{{ t('common.name') }}</label><input v-model="gForm.name" class="input" /></div>
+      <div class="acc-field"><label :for="uid + '-1'">{{ t('common.name') }}</label><input :id="uid + '-1'" v-model="gForm.name" class="input" /></div>
       <div class="acc-field">
-        <label>{{ t('admin.storagePolicy') }}</label>
-        <select v-model="gForm.storage_policy_id" class="input">
+        <label :for="uid + '-2'">{{ t('admin.storagePolicy') }}</label>
+        <select :id="uid + '-2'" v-model="gForm.storage_policy_id" class="input">
           <option v-for="p in policies" :key="p.id" :value="p.id" :disabled="p.deleting">{{ p.name }}</option>
         </select>
       </div>
       <div class="acc-row">
-        <div class="acc-field"><label>{{ t('admin.quotaBytes') }}</label><input v-model="gForm.max_storage" class="input" type="number" min="0" /></div>
-        <div class="acc-field"><label>{{ t('admin.maxDownloadSpeed') }}</label><input v-model="gForm.speed_limit" class="input" type="number" min="0" /></div>
+        <div class="acc-field"><label :for="uid + '-3'">{{ t('admin.quotaBytes') }}</label><input :id="uid + '-3'" v-model="gForm.max_storage" class="input" type="number" min="0" /></div>
+        <div class="acc-field"><label :for="uid + '-4'">{{ t('admin.maxDownloadSpeed') }}</label><input :id="uid + '-4'" v-model="gForm.speed_limit" class="input" type="number" min="0" /></div>
       </div>
-      <div class="acc-field"><label>{{ t('admin.ssoGroupsField') }}</label><input v-model="gForm.sso_groups" class="input" placeholder="engineering, ops" /></div>
+      <div class="acc-field"><label :for="uid + '-5'">{{ t('admin.ssoGroupsField') }}</label><input :id="uid + '-5'" v-model="gForm.sso_groups" class="input" placeholder="engineering, ops" /></div>
       <AccessSwitch :model-value="!!gForm.can_share" :label="t('admin.allowSharing')" @update:model-value="gForm.can_share = $event" />
       <AccessSwitch :model-value="!!gForm.can_admin" :label="t('admin.adminAccess')" @update:model-value="gForm.can_admin = $event" />
     </div>
@@ -417,10 +421,10 @@ const TABS: { id: Tab; label: string; icon: any }[] = [
     <template #icon><HardDrive :size="19" /></template>
     <div class="acc-form">
       <div class="acc-row">
-        <div class="acc-field"><label>{{ t('common.name') }}</label><input v-model="pForm.name" class="input" /></div>
+        <div class="acc-field"><label :for="uid + '-6'">{{ t('common.name') }}</label><input :id="uid + '-6'" v-model="pForm.name" class="input" /></div>
         <div class="acc-field">
-          <label>{{ t('admin.colType') }}</label>
-          <select v-model="pForm.type" class="input">
+          <label :for="uid + '-7'">{{ t('admin.colType') }}</label>
+          <select :id="uid + '-7'" v-model="pForm.type" class="input">
             <option value="local">{{ t('admin.typeLocal') }}</option>
             <option value="s3">{{ t('admin.typeS3') }}</option>
             <option value="remote">{{ t('admin.typeRemote') }}</option>
@@ -428,24 +432,24 @@ const TABS: { id: Tab; label: string; icon: any }[] = [
         </div>
       </div>
       <template v-if="pForm.type === 'local'">
-        <div class="acc-field"><label>{{ t('admin.directoryBasePath') }}</label><input v-model="pForm.base_path" class="input" placeholder="data/storage" /></div>
+        <div class="acc-field"><label :for="uid + '-8'">{{ t('admin.directoryBasePath') }}</label><input :id="uid + '-8'" v-model="pForm.base_path" class="input" placeholder="data/storage" /></div>
         <AccessSwitch :model-value="!!pForm.encrypt" :label="t('admin.encryptAtRest')" @update:model-value="pForm.encrypt = $event" />
       </template>
       <template v-else-if="pForm.type === 's3'">
-        <div class="acc-field"><label>{{ t('admin.endpoint') }}</label><input v-model="pForm.server" class="input" placeholder="https://s3.amazonaws.com" /></div>
+        <div class="acc-field"><label :for="uid + '-9'">{{ t('admin.endpoint') }}</label><input :id="uid + '-9'" v-model="pForm.server" class="input" placeholder="https://s3.amazonaws.com" /></div>
         <div class="acc-row">
-          <div class="acc-field"><label>{{ t('admin.bucket') }}</label><input v-model="pForm.bucket_name" class="input" /></div>
-          <div class="acc-field"><label>{{ t('admin.region') }}</label><input v-model="pForm.region" class="input" /></div>
+          <div class="acc-field"><label :for="uid + '-10'">{{ t('admin.bucket') }}</label><input :id="uid + '-10'" v-model="pForm.bucket_name" class="input" /></div>
+          <div class="acc-field"><label :for="uid + '-11'">{{ t('admin.region') }}</label><input :id="uid + '-11'" v-model="pForm.region" class="input" /></div>
         </div>
-        <div class="acc-field"><label>{{ t('admin.accessKey') }}</label><input v-model="pForm.access_key" class="input" /></div>
-        <div class="acc-field"><label>{{ t('admin.secretKey') }}</label><input v-model="pForm.secret_key" class="input" type="password" /></div>
-        <div class="acc-field"><label>{{ t('admin.basePathPrefix') }}</label><input v-model="pForm.base_path" class="input" /></div>
+        <div class="acc-field"><label :for="uid + '-12'">{{ t('admin.accessKey') }}</label><input :id="uid + '-12'" v-model="pForm.access_key" class="input" /></div>
+        <div class="acc-field"><label :for="uid + '-13'">{{ t('admin.secretKey') }}</label><input :id="uid + '-13'" v-model="pForm.secret_key" class="input" type="password" /></div>
+        <div class="acc-field"><label :for="uid + '-14'">{{ t('admin.basePathPrefix') }}</label><input :id="uid + '-14'" v-model="pForm.base_path" class="input" /></div>
         <AccessSwitch :model-value="!!pForm.path_style" :label="t('admin.pathStyle')" @update:model-value="pForm.path_style = $event" />
       </template>
       <template v-else>
-        <div class="acc-field"><label>{{ t('admin.nodeUrl') }}</label><input v-model="pForm.server" class="input" placeholder="http://slave:5212" /></div>
-        <div class="acc-field"><label>{{ t('admin.sharedSecret') }}</label><input v-model="pForm.secret_key" class="input" type="password" /></div>
-        <div class="acc-field"><label>{{ t('admin.colBasePath') }}</label><input v-model="pForm.base_path" class="input" /></div>
+        <div class="acc-field"><label :for="uid + '-15'">{{ t('admin.nodeUrl') }}</label><input :id="uid + '-15'" v-model="pForm.server" class="input" placeholder="http://slave:5212" /></div>
+        <div class="acc-field"><label :for="uid + '-16'">{{ t('admin.sharedSecret') }}</label><input :id="uid + '-16'" v-model="pForm.secret_key" class="input" type="password" /></div>
+        <div class="acc-field"><label :for="uid + '-17'">{{ t('admin.colBasePath') }}</label><input :id="uid + '-17'" v-model="pForm.base_path" class="input" /></div>
       </template>
     </div>
     <template #footer>

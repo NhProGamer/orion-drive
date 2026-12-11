@@ -151,7 +151,7 @@ const BADGE: Record<string, string> = { running: 'run', done: 'ok', failed: 'dan
             <span v-if="tk.history[0] && tk.status !== 'running' && tk.history[0].status === 'done'"><b>{{ result(tk, tk.history[0]) }}</b></span>
             <span v-if="!tk.history.length && tk.status !== 'running'">{{ t('adminTasks.neverRun') }}</span>
             <span v-if="tk.kind === 'scheduled' && tk.next_run">{{ t('adminTasks.nextRun') }} <b>{{ relative(tk.next_run) }}</b></span>
-            <button v-if="tk.kind === 'scheduled' && tk.history.length" class="task-toggle" @click="open[tk.id] = !open[tk.id]">
+            <button v-if="tk.kind === 'scheduled' && tk.history.length" class="task-toggle" :aria-expanded="!!open[tk.id]" @click="open[tk.id] = !open[tk.id]">
               {{ open[tk.id] ? t('adminTasks.hideHistory') : t('adminTasks.history') }}
             </button>
           </div>

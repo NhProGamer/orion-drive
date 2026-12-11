@@ -117,18 +117,24 @@ export function fmtDateTime(iso: string): string {
   return new Date(iso).toLocaleString(currentLocale(), { dateStyle: 'short', timeStyle: 'short' })
 }
 
-/** Relative-then-absolute date, formatted for the active locale. */
+/** Relative-then-absolute date, past or future, formatted for the active locale. */
 export function fmtDate(iso: string): string {
   const loc = currentLocale()
   const d = new Date(iso)
   const diff = Date.now() - d.getTime()
-  const min = Math.floor(diff / 60000)
+  // An expiry date lies ahead: "in 3 days", not "just now". Ahead, round so
+  // a link expiring in 6 days 23 hours reads "in 7 days"; behind, count whole
+  // units elapsed.
+  const sign = diff < 0 ? 1 : -1
+  const unit = sign > 0 ? Math.round : Math.floor
+  const ms = Math.abs(diff)
+  const min = unit(ms / 60000)
   if (min < 1) return i18n.global.t('format.now')
   const rtf = new Intl.RelativeTimeFormat(loc, { numeric: 'always', style: 'short' })
-  if (min < 60) return rtf.format(-min, 'minute')
-  const h = Math.floor(min / 60)
-  if (h < 24) return rtf.format(-h, 'hour')
-  const j = Math.floor(h / 24)
-  if (j < 7) return rtf.format(-j, 'day')
+  if (min < 60) return rtf.format(sign * min, 'minute')
+  const h = unit(ms / 3600000)
+  if (h < 24) return rtf.format(sign * h, 'hour')
+  const j = unit(ms / 86400000)
+  if (j < 7) return rtf.format(sign * j, 'day')
   return new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric' }).format(d)
 }

@@ -6,7 +6,7 @@ import {
   Search, Grid3x3, List, Sun, Moon, ChevronRight, X, Folder, Eye, SlidersHorizontal,
   Download, Pencil, Star, RotateCcw, Info, Share2, Lock, Unlock,
   Link as LinkIcon, FileArchive, FolderInput, FileText, Server, FolderUp, LogOut, Check,
-  Sheet, Presentation, Bell, KeyRound, AppWindow, PenTool, FilePlus,
+  Sheet, Presentation, Bell, KeyRound, AppWindow, PenTool, FilePlus, TriangleAlert,
 } from 'lucide-vue-next'
 import { notifIcon } from '@/lib/notifIcons'
 import { useFilesStore, type View } from '@/stores/files'
@@ -186,9 +186,16 @@ function onCtx(node: FileNode, ev: MouseEvent) {
   ev.preventDefault()
   // Right-click selects the item (without opening the details panel).
   if (!files.sel.includes(node.id)) files.sel = [node.id]
+  // The Menu key or Shift+F10 can report no pointer position: anchor on the item.
+  let { clientX: x, clientY: y } = ev
+  if (!x && !y && ev.currentTarget instanceof HTMLElement) {
+    const r = ev.currentTarget.getBoundingClientRect()
+    x = r.left + 16
+    y = r.bottom
+  }
   menu.value = {
-    x: ev.clientX,
-    y: ev.clientY,
+    x,
+    y,
     items: ctxItems(),
   }
   newMenuOpen.value = false
@@ -537,8 +544,9 @@ async function applyRoute() {
   const file = route.query.file ? Number(route.query.file) : null
   if (folder == null && file == null) {
     // No target: only reset to root if deep in a drive folder — don't yank
-    // trash/storage/shares back to the drive view.
-    if (files.view === 'drive' && files.folderId != null) {
+    // trash/storage/shares back to the drive view. Back from a file opened at
+    // the root lands here too, and must close it.
+    if (files.view === 'drive' && (files.folderId != null || files.overlayId != null)) {
       applyingRoute = true
       try { await files.restoreNav(null, false) } finally { applyingRoute = false }
     }
@@ -564,7 +572,13 @@ function syncRoute() {
   }
   if ((route.query.folder ?? undefined) === (query.folder ?? undefined)
     && (route.query.file ?? undefined) === (query.file ?? undefined)) return
-  router.replace({ query })
+  // Each folder or file opened is its own history entry, so Back returns to
+  // the previous folder. Going up to the page we came from (closing a file,
+  // the parent crumb) steps back instead of stacking a duplicate entry.
+  const target = router.resolve({ query }).fullPath
+  if (window.history.state?.back === target) router.back()
+  else if (route.query.file != null && query.file == null) router.replace({ query })
+  else router.push({ query })
 }
 
 watch(() => [files.view, files.folderId, files.overlayId], syncRoute)
@@ -735,7 +749,7 @@ onUnmounted(() => {
                   <button class="crumb" :class="{ current: i === files.crumbs.length - 1 }" @click="files.crumbTo(i)">{{ c.name }}</button>
                 </template>
               </div>
-              <span v-if="files.view !== 'storage' && files.view !== 'shares'" class="head-count">{{ t('shell.itemCount', files.nodes.length) }}</span>
+              <span v-if="files.view !== 'storage' && files.view !== 'shares' && !files.loadError" class="head-count">{{ t('shell.itemCount', files.nodes.length) }}</span>
               <button
                 v-if="files.searching && files.view === 'drive'"
                 class="btn btn-secondary btn-filters"
@@ -759,8 +773,16 @@ onUnmounted(() => {
           <!-- Search filters -->
           <SearchFiltersBar v-if="filtersOpen && files.searching && files.view === 'drive'" @close="filtersOpen = false" />
 
+          <!-- Failed load -->
+          <div v-if="files.loadError" class="empty" role="alert">
+            <TriangleAlert :size="36" />
+            <span class="empty-title">{{ t('shell.loadFailed') }}</span>
+            <span class="empty-sub">{{ files.loadError }}</span>
+            <button class="btn btn-secondary" :disabled="files.loading" @click="files.load()">{{ t('common.retry') }}</button>
+          </div>
+
           <!-- Storage view -->
-          <StoragePanel v-if="files.view === 'storage'" :files="files.storageFiles" :total="files.quota.total" @open="files.previewId = $event.id" />
+          <StoragePanel v-else-if="files.view === 'storage'" :files="files.storageFiles" :total="files.quota.total" @open="files.previewId = $event.id" />
 
           <!-- My shares view -->
           <SharesPanel v-else-if="files.view === 'shares'" :shares="files.shares" />
