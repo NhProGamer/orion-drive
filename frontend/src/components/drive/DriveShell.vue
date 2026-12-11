@@ -544,8 +544,9 @@ async function applyRoute() {
   const file = route.query.file ? Number(route.query.file) : null
   if (folder == null && file == null) {
     // No target: only reset to root if deep in a drive folder — don't yank
-    // trash/storage/shares back to the drive view.
-    if (files.view === 'drive' && files.folderId != null) {
+    // trash/storage/shares back to the drive view. Back from a file opened at
+    // the root lands here too, and must close it.
+    if (files.view === 'drive' && (files.folderId != null || files.overlayId != null)) {
       applyingRoute = true
       try { await files.restoreNav(null, false) } finally { applyingRoute = false }
     }
@@ -571,7 +572,13 @@ function syncRoute() {
   }
   if ((route.query.folder ?? undefined) === (query.folder ?? undefined)
     && (route.query.file ?? undefined) === (query.file ?? undefined)) return
-  router.replace({ query })
+  // Each folder or file opened is its own history entry, so Back returns to
+  // the previous folder. Going up to the page we came from (closing a file,
+  // the parent crumb) steps back instead of stacking a duplicate entry.
+  const target = router.resolve({ query }).fullPath
+  if (window.history.state?.back === target) router.back()
+  else if (route.query.file != null && query.file == null) router.replace({ query })
+  else router.push({ query })
 }
 
 watch(() => [files.view, files.folderId, files.overlayId], syncRoute)
