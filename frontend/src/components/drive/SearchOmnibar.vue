@@ -252,8 +252,9 @@ function onKey(e: KeyboardEvent) {
     const row = rows.value[active.value]
     if (e.shiftKey || !row) commit()
     else activate(row)
-  } else if (e.key === 'Tab' && open.value && suggestions.value.items.length) {
-    // Tab completes the highlighted suggestion, or the first one.
+  } else if (e.key === 'Tab' && !e.shiftKey && open.value && suggestions.value.items.length && (text.value || active.value >= 0)) {
+    // Tab completes the highlighted suggestion, or the first one. In an empty
+    // box with nothing highlighted it moves on, or keyboard users get stuck.
     e.preventDefault()
     const row = rows.value[active.value]
     applySuggestion(row?.kind === 'sugg' ? row.s : suggestions.value.items[0])
@@ -349,7 +350,10 @@ defineExpose({ focus })
       <kbd v-else>/</kbd>
     </label>
 
-    <!-- mousedown.prevent keeps focus in the input, so clicks don't close the panel -->
+    <!-- mousedown.prevent keeps focus in the input, so clicks don't close the panel.
+         Its buttons stay out of the tab order: the panel closes as soon as the
+         input loses focus, so tabbing onto one would drop focus on the page.
+         Keyboard users reach the same filters by typing them. -->
     <div v-if="open" class="omni-panel" @mousedown.prevent>
       <ul id="omni-list" class="omni-list" role="listbox">
         <!-- Autocompletion of the word being typed -->
@@ -433,7 +437,7 @@ defineExpose({ focus })
             <History :size="16" />
             <span class="omni-main omni-name">{{ r.q }}</span>
             <span v-for="tk in filtersToTokens(r)" :key="JSON.stringify(tk)" class="omni-token small">{{ tokenText(tk) }}</span>
-            <button type="button" class="omni-forget" :aria-label="t('search.removeRecent')" @click.stop="forget(i)">
+            <button type="button" tabindex="-1" class="omni-forget" :aria-label="t('search.removeRecent')" @click.stop="forget(i)">
               <X :size="14" />
             </button>
           </li>
@@ -447,6 +451,7 @@ defineExpose({ focus })
           v-for="qf in QUICK"
           :key="JSON.stringify(qf.token)"
           type="button"
+          tabindex="-1"
           class="omni-chip"
           :aria-pressed="isOn(qf.token)"
           @click="toggleQuick(qf.token)"
@@ -458,7 +463,7 @@ defineExpose({ focus })
       <div class="omni-foot">
         <span class="omni-ops">
           {{ t('search.omniOperators') }}
-          <button v-for="op in OPS" :key="op" type="button" class="omni-op" @click="insertOp(op)">{{ opLabel(op) }}</button>
+          <button v-for="op in OPS" :key="op" type="button" tabindex="-1" class="omni-op" @click="insertOp(op)">{{ opLabel(op) }}</button>
         </span>
         <span class="omni-keys">
           <span><kbd>↑</kbd> <kbd>↓</kbd> {{ t('search.hintNav') }}</span>
